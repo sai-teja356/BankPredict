@@ -1,0 +1,5 @@
+MySQL_Backend/venv/
+MySQL_Backend/.env
+**/__pycache__/
+*.pyc
+ML/models/best_model.pkl

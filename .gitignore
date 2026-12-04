@@ -1,0 +1,28 @@
+
+# Environment variables and secrets
+.env
+**/.env
+!.env.example
+
+# Python virtual environments
+venv/
+**/venv/
+.venv/
+**/.venv/
+
+# Python cache files
+__pycache__/
+**/__pycache__/
+*.pyc
+
+# Node dependencies
+node_modules/
+**/node_modules/
+
+# Log files
+*.log
+
+# System files
+.DS_Store
+Thumbs.db
+**/tempCodeRunnerFile.py

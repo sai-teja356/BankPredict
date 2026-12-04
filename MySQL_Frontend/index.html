@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BankPredict — Campaign Intelligence</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script><script src="./script.js" defer></script>
+</head>
+<body>
+<div class="app-container">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-icon">BP</div><div><h2>BankPredict</h2><p>Campaign Intelligence</p></div></div>
+    <div class="role-switcher">
+      <div class="nav-label">STAKEHOLDER ROLE</div>
+      <div class="role-tabs">
+        <button type="button" class="role-btn active" data-role="analyst">Campaign Analyst</button>
+        <button type="button" class="role-btn" data-role="agent">Call Center Agent</button>
+      </div>
+    </div>
+    <div class="nav-label">WORKSPACE</div>
+    <nav class="navigation">
+      <button class="nav-link active" data-page="dashboard"><span>▦</span>Dashboard</button>
+      <button class="nav-link" data-page="predictions" id="nav-predictions"><span>⌁</span>Predictions</button>
+      <button class="nav-link" data-page="history"><span>▤</span>Prediction History</button>
+      <button class="nav-link" data-page="prioritization"><span>◎</span>Contact Prioritization</button>
+    </nav>
+    <div class="sidebar-bottom"><div class="system-status" id="backend-status"><span class="status-dot"></span>Checking backend<small>FastAPI · ML · MySQL</small></div></div>
+  </aside>
+  <main class="main-content">
+    <header class="topbar"><div><h1 id="page-title">Dashboard</h1><p id="page-description">Banking campaign overview</p></div><div class="profile"><div class="profile-avatar" id="role-avatar">CA</div><div><strong id="role-title">Campaign Analyst</strong><small id="role-subtitle">Batch Upload, History &amp; Database CRUD</small></div></div></header>
+
+    <section class="page active" id="dashboard">
+      <div class="welcome-section"><div><h2>Campaign Overview</h2><p>Live summary calculated from normalized prediction batches and records stored in MySQL.</p></div><button class="secondary-button" id="refresh-dashboard">↻ Refresh</button></div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-heading">Total Predictions</div><div class="stat-value" id="dash-total">0</div><div class="stat-note">Records saved in MySQL</div></div>
+        <div class="stat-card"><div class="stat-heading">Predicted Yes</div><div class="stat-value" id="dash-yes">0</div><div class="stat-note">Model predicts subscription</div></div>
+        <div class="stat-card"><div class="stat-heading">Predicted No</div><div class="stat-value" id="dash-no">0</div><div class="stat-note">Model predicts no subscription</div></div>
+        <div class="stat-card"><div class="stat-heading">High Priority</div><div class="stat-value" id="dash-high">0</div><div class="stat-note">Probability at least 50%</div></div>
+      </div>
+      <div class="content-grid">
+        <div class="panel"><div class="panel-header"><div><h3>Prediction Distribution</h3><p>Yes and No predictions from saved history</p></div></div><div id="dashboard-chart" class="chart-placeholder"><p>Prediction data will appear here.</p></div></div>
+        <div class="panel"><div class="panel-header"><div><h3>Database &amp; Call Summary</h3><p>Current backend, batch, and outreach status</p></div></div>
+          <div class="batch-summary">
+            <div><span>Database</span><strong id="dash-db">Checking...</strong></div>
+            <div><span>ML model</span><strong id="dash-model">Loaded by backend</strong></div>
+            <div><span>Classification threshold</span><strong id="dash-threshold">0.48 (Max F1)</strong></div>
+            <div><span>Saved batches</span><strong id="dash-batches">0</strong></div>
+            <div><span>Call outcomes (Pending / Contacted / Converted)</span><strong id="dash-calls">0 / 0 / 0</strong></div>
+            <div><span>Latest saved prediction</span><strong id="dash-latest">—</strong></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel"><div class="panel-header"><div><h3>Stakeholder Workflow</h3><p>Role-based prediction, storage, and follow-up cycle</p></div></div>
+        <div class="steps-grid"><div><strong>01</strong><p>Campaign Analyst uploads a CSV containing the 15 model features.</p></div><div><strong>02</strong><p>FastAPI runs the ML pipeline and saves a parent batch + predictions in MySQL.</p></div><div><strong>03</strong><p>Call Center Agent prioritizes top leads using the calling-capacity control.</p></div><div><strong>04</strong><p>Agent updates call status (Pending, Contacted, Converted, Not Interested) in MySQL.</p></div></div>
+      </div>
+    </section>
+
+    <section class="page" id="predictions">
+      <div class="section-heading"><h2>Predictions</h2><p>Campaign Analyst: upload a customer CSV to create a new prediction batch in MySQL.</p></div>
+      <div class="panel">
+        <div id="bulk-tab">
+          <div class="panel-header"><div><h3>Bulk Customer Prediction</h3><p>Upload a CSV with the 15 required feature columns. The target column y must not be included.</p></div></div>
+          <div class="batch-options-grid">
+            <div class="batch-name-row"><label for="batch-name-input">Batch Name (optional — defaults to CSV filename)<input type="text" id="batch-name-input" maxlength="150" placeholder="e.g., Q4_Campaign_Customers"></label></div>
+            <div class="batch-name-row"><label for="threshold-input">Decision Threshold (PR-curve F1-optimal = 0.48)<input type="number" id="threshold-input" min="0.05" max="0.95" step="0.01" value="0.48"></label></div>
+          </div>
+          <div class="upload-area" id="drop-area"><div class="upload-icon">⇧</div><h3>Drag and drop a CSV file here</h3><p>or browse files from your computer</p><input type="file" id="csv-file" accept=".csv" hidden><button type="button" class="primary-button" id="browse-button">Browse CSV File</button><small>Comma or semicolon separated · Maximum 10 MB · Up to 10,000 rows</small></div>
+          <div id="file-information" class="file-information hidden"></div>
+          <div id="upload-report" class="validation-grid hidden"><div class="validation-item"><span>Customer records</span><strong id="record-count">0</strong></div><div class="validation-item"><span>Required features</span><strong>15</strong></div><div class="validation-item"><span>Duration column</span><strong id="duration-note">Not present</strong></div></div>
+          <div id="preview-panel" class="hidden"><div class="panel-header"><div><h3>CSV Preview</h3><p>First five rows · first six features</p></div><button type="button" class="secondary-button" id="remove-file">Remove file</button></div><div class="table-wrapper"><table><thead id="preview-head"></thead><tbody id="preview-body"></tbody></table></div><div class="upload-actions"><button type="button" class="primary-button" id="run-bulk">Run Bulk Prediction</button></div></div>
+        </div>
+      </div>
+      <div class="panel hidden" id="prediction-output"><div class="panel-header"><div><h3>Prediction completed</h3><p id="save-message">Results returned by the backend and saved to MySQL.</p></div><button class="secondary-button" id="go-history">View Prediction History</button></div>
+        <div class="stats-grid result-stats-5"><div class="stat-card"><div class="stat-heading">Customers Processed</div><div class="stat-value" id="out-total">0</div></div><div class="stat-card"><div class="stat-heading">Predicted Yes</div><div class="stat-value" id="out-yes">0</div></div><div class="stat-card"><div class="stat-heading">Predicted No</div><div class="stat-value" id="out-no">0</div></div><div class="stat-card"><div class="stat-heading">Saved to MySQL</div><div class="stat-value" id="out-saved">0</div></div><div class="stat-card"><div class="stat-heading">Duplicates Skipped</div><div class="stat-value" id="out-duplicates">0</div></div></div>
+        <div class="pagination-bar hidden" id="result-pagination"><span class="pagination-info" id="result-page-info"></span><div class="pagination-controls"><button type="button" class="secondary-button" id="result-prev">← Previous</button><button type="button" class="secondary-button" id="result-next">Next →</button><button type="button" class="secondary-button" id="result-show-all">Show All</button></div></div>
+        <div class="table-wrapper"><table><thead id="result-head"></thead><tbody id="result-body"></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="page" id="history">
+      <div class="section-heading"><h2>Prediction History</h2><p>Records retrieved directly from normalized MySQL tables (prediction_batches &amp; prediction_history).</p></div>
+      <div class="panel">
+        <div class="filter-grid history-filter">
+          <label>Batch<select id="history-batch-filter"><option value="">All Batches</option></select></label>
+          <label>Records per page<select id="history-limit"><option value="25">25</option><option value="50" selected>50</option><option value="100">100</option><option value="200">200</option><option value="500">500</option><option value="1000">1000</option><option value="all">All</option></select></label>
+          <button type="button" class="primary-button filter-button" id="refresh-history">↻ Load History</button>
+          <button type="button" class="danger-button filter-button hidden" id="delete-batch-btn" disabled>Delete Selected Batch</button>
+        </div>
+        <div class="panel-header"><div><h3>Saved Predictions</h3><p id="history-count">Loading records...</p></div><div class="pagination-controls" id="history-pagination"><span class="pagination-info" id="history-page-info"></span><button type="button" class="secondary-button" id="history-prev" disabled>← Previous</button><button type="button" class="secondary-button" id="history-next" disabled>Next →</button></div></div>
+        <div class="table-wrapper"><table><thead id="history-head"></thead><tbody id="history-body"></tbody></table></div>
+        <div class="empty-state hidden" id="history-empty"><h3>No prediction records yet</h3><p>Run a bulk prediction. Successfully saved records will appear here.</p></div>
+      </div>
+    </section>
+
+    <section class="page" id="prioritization">
+      <div class="section-heading"><h2>Contact Prioritization</h2><p>Rank positive predictions by probability and manage follow-up call outcomes in MySQL.</p></div>
+      <div class="panel capacity-panel"><div class="panel-header"><div><h3>Calling Capacity &amp; Status Filter</h3><p>Select the top percentage of positive predictions from saved history.</p></div></div>
+        <div class="percentage-control"><label for="capacity-range">Priority percentage</label><div class="percentage-value"><strong id="capacity-value">100%</strong><input id="capacity-number" type="number" min="1" max="100" value="100"></div><input id="capacity-range" type="range" min="1" max="100" value="100"><div class="range-labels"><span>1%</span><span>100%</span></div></div>
+        <div class="filter-grid analytics-filter"><label>Filter by Call Status<select id="priority-status-filter"><option value="">All Statuses</option><option value="Pending">Pending</option><option value="Contacted">Contacted</option><option value="Converted">Converted</option><option value="Not Interested">Not Interested</option></select></label></div>
+        <div class="capacity-summary"><div><span>Matching positive predictions</span><strong id="eligible-total">0</strong></div><div><span>Selected for contact</span><strong id="selected-total">0</strong></div><div><span>Sorted by</span><strong>Probability ↓</strong></div></div>
+        <button type="button" class="primary-button" id="apply-priority">Build Priority List</button><p class="small-note" id="priority-role-note">Call Center Agents can update follow-up call statuses directly in the table below; updates persist to MySQL.</p>
+      </div>
+      <div class="panel"><div class="panel-header"><div><h3>Recommended Contact List</h3><p>Highest predicted subscription probability first.</p></div><button type="button" class="secondary-button" id="export-priority" disabled>↓ Export CSV</button></div>
+        <div class="pagination-bar hidden" id="priority-pagination"><span class="pagination-info" id="priority-page-info"></span><div class="pagination-controls"><button type="button" class="secondary-button" id="priority-prev">← Previous</button><button type="button" class="secondary-button" id="priority-next">Next →</button><button type="button" class="secondary-button" id="priority-show-all">Show All</button></div></div>
+        <div class="table-wrapper"><table><thead id="priority-head"></thead><tbody id="priority-body"></tbody></table></div><div class="empty-state" id="priority-empty"><h3>No positive predictions available</h3><p>Run predictions first. Positive predictions will be ranked here.</p></div></div>
+    </section>
+    <footer>BankPredict · Banking Campaign Response Prediction and Contact Prioritization</footer>
+  </main>
+</div><div id="toast" class="toast"></div>
+</body></html>
